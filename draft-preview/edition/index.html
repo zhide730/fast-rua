@@ -31,7 +31,7 @@
       try {
         const bytes = Uint8Array.from(atob(linkKey.replaceAll("-", "+").replaceAll("_", "/") + "="),
           character => character.charCodeAt(0));
-        const response = await fetch("./page.bin?v=single-portrait", { cache: "no-store", referrerPolicy: "no-referrer" });
+        const response = await fetch("./page.bin?v=author-links", { cache: "no-store", referrerPolicy: "no-referrer" });
         if (!response.ok) throw new Error("Preview data unavailable");
         const encrypted = new Uint8Array(await response.arrayBuffer());
         const key = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["decrypt"]);
@@ -40,10 +40,19 @@
 
         const preview = new TextDecoder("utf-8", { fatal: true }).decode(html);
         sessionStorage.setItem(storageKey, linkKey);
-        if (linkKey === fragment) history.replaceState(null, "", location.pathname + location.search);
+        const section = new URLSearchParams(location.search).get("section");
+        if (linkKey === fragment) {
+          const anchor = section === "contributions" ? "#contributions" : "";
+          history.replaceState(null, "", location.pathname + location.search + anchor);
+        }
         document.open();
         document.write(preview);
         document.close();
+        if (location.hash === "#contributions") {
+          const scrollToCredits = () => document.getElementById("contributions")?.scrollIntoView();
+          scrollToCredits();
+          document.fonts.ready.then(scrollToCredits);
+        }
       } catch {
         status.textContent = "The preview could not be opened. Check that you copied the complete link.";
       }

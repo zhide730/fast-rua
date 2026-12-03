@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <link rel="preconnect" href="https://roboterax.github.io">
+  <title>Fast-RUA preview</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; color: #344f60; background: #fafaf7; font: 1rem/1.5 system-ui, sans-serif; }
+    #status { margin: 0 auto; max-width: 32rem; padding: 2.5rem 1.2rem; }
+  </style>
+</head>
+<body>
+  <p id="status" role="status">Opening the Fast-RUA preview…</p>
+  <script>
+    "use strict";
+
+    async function openPreview() {
+      const status = document.getElementById("status");
+      const fragment = location.hash.slice(1);
+      const storageKey = "fast-rua-preview:" + location.pathname;
+      const keyPattern = /^[A-Za-z0-9_-]{43}$/;
+      const linkKey = keyPattern.test(fragment) ? fragment : sessionStorage.getItem(storageKey);
+      if (!linkKey || !keyPattern.test(linkKey)) {
+        status.textContent = "Open the complete Fast-RUA preview link, including its access key.";
+        return;
+      }
+
+      try {
+        const bytes = Uint8Array.from(atob(linkKey.replaceAll("-", "+").replaceAll("_", "/") + "="),
+          character => character.charCodeAt(0));
+        const response = await fetch("./page.bin?v=edition", { cache: "no-store", referrerPolicy: "no-referrer" });
+        if (!response.ok) throw new Error("Preview data unavailable");
+        const encrypted = new Uint8Array(await response.arrayBuffer());
+        const key = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["decrypt"]);
+        const html = await crypto.subtle.decrypt({ name: "AES-GCM", iv: encrypted.subarray(0, 12) },
+          key, encrypted.subarray(12));
+
+        const preview = new TextDecoder("utf-8", { fatal: true }).decode(html);
+        sessionStorage.setItem(storageKey, linkKey);
+        if (linkKey === fragment) history.replaceState(null, "", location.pathname + location.search);
+        document.open();
+        document.write(preview);
+        document.close();
+      } catch {
+        status.textContent = "The preview could not be opened. Check that you copied the complete link.";
+      }
+    }
+
+    openPreview();
+  </script>
+</body>
+</html>

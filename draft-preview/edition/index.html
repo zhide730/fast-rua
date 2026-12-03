@@ -31,7 +31,7 @@
       try {
         const bytes = Uint8Array.from(atob(linkKey.replaceAll("-", "+").replaceAll("_", "/") + "="),
           character => character.charCodeAt(0));
-        const response = await fetch("./page.bin?v=demo-focus", { cache: "no-store", referrerPolicy: "no-referrer" });
+        const response = await fetch("./page.bin?v=figure-widths", { cache: "no-store", referrerPolicy: "no-referrer" });
         if (!response.ok) throw new Error("Preview data unavailable");
         const encrypted = new Uint8Array(await response.arrayBuffer());
         const key = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["decrypt"]);
@@ -42,16 +42,17 @@
         sessionStorage.setItem(storageKey, linkKey);
         const section = new URLSearchParams(location.search).get("section");
         if (linkKey === fragment) {
-          const anchor = section === "contributions" ? "#contributions" : "";
+          const anchor = section === "contributions" || /^figure-[a-z-]+$/.test(section) ? "#" + section : "";
           history.replaceState(null, "", location.pathname + location.search + anchor);
         }
         document.open();
         document.write(preview);
         document.close();
-        if (location.hash === "#contributions") {
-          const scrollToCredits = () => document.getElementById("contributions")?.scrollIntoView();
-          scrollToCredits();
-          document.fonts.ready.then(scrollToCredits);
+        if (location.hash === "#contributions" || location.hash.startsWith("#figure-")) {
+          const target = document.getElementById(location.hash.slice(1));
+          const scrollToSection = () => target?.scrollIntoView();
+          scrollToSection();
+          document.fonts.ready.then(scrollToSection);
         }
       } catch {
         status.textContent = "The preview could not be opened. Check that you copied the complete link.";

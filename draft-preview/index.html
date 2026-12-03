@@ -31,7 +31,7 @@
       try {
         const bytes = Uint8Array.from(atob(linkKey.replaceAll("-", "+").replaceAll("_", "/") + "="),
           character => character.charCodeAt(0));
-        const response = await fetch("./page.bin?v=online-control", { cache: "no-store", referrerPolicy: "no-referrer" });
+        const response = await fetch("./page.bin?v=agent-response", { cache: "no-store", referrerPolicy: "no-referrer" });
         if (!response.ok) throw new Error("Preview data unavailable");
         const encrypted = new Uint8Array(await response.arrayBuffer());
         const key = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["decrypt"]);

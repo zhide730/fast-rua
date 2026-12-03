@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, noarchive">
   <meta name="referrer" content="no-referrer">
+  <link rel="preconnect" href="https://roboterax.github.io">
   <title>Fast-RUA preview</title>
   <style>
     html, body { margin: 0; width: 100%; height: 100%; color: #344f60; background: #fafaf7; font: 1rem/1.5 system-ui, sans-serif; }
@@ -30,7 +31,7 @@
       try {
         const bytes = Uint8Array.from(atob(linkKey.replaceAll("-", "+").replaceAll("_", "/") + "="),
           character => character.charCodeAt(0));
-        const response = await fetch("./page.bin?v=hanoi", { cache: "no-store", referrerPolicy: "no-referrer" });
+        const response = await fetch("./page.bin?v=autoplay", { cache: "no-store", referrerPolicy: "no-referrer" });
         if (!response.ok) throw new Error("Preview data unavailable");
         const encrypted = new Uint8Array(await response.arrayBuffer());
         const key = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["decrypt"]);
